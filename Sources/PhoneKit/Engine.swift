@@ -32,6 +32,14 @@ public struct Engine: Sendable {
         return env
     }
 
+    /// Writes a library of the app next to scrcpy. macOS holds back libraries that came in a download, even
+    /// inside an app that the person has allowed, and scrcpy would wait forever.
+    public func library(from source: URL) -> URL? {
+        let target = support.appendingPathComponent(source.lastPathComponent)
+        guard let data = try? Data(contentsOf: source), (try? data.write(to: target, options: .atomic)) != nil else { return nil }
+        return target
+    }
+
     public func install() async throws {
         guard let (file, response) = try? await URLSession.shared.download(from: Self.url),
               (response as? HTTPURLResponse)?.statusCode == 200 else { throw InstallError.download }

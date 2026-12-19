@@ -152,7 +152,7 @@ final class Model: ObservableObject {
         process.arguments = options.arguments(serial: phone.serial, isUSB: phone.isUSB, api: api, title: Self.windowTitle)
         var environment = engine.environment(icons: Bundle.main.resourceURL?.appendingPathComponent("scrcpy-icons"))
         environment["SCROLL_FACTOR"] = String(scroll)
-        environment["DYLD_INSERT_LIBRARIES"] = Bundle.main.url(forResource: "ScrollFix", withExtension: "dylib")?.path
+        environment["DYLD_INSERT_LIBRARIES"] = Bundle.main.url(forResource: "ScrollFix", withExtension: "dylib").flatMap(engine.library)?.path
         process.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = input
